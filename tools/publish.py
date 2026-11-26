@@ -11,8 +11,9 @@ Publishes what ESPmateApps' CI hands over in incoming/:
 2. Download counts are read back from the releases — GitHub keeps them — and
    summed per app across its versions. That is what orders the Apps list.
 3. SITE/catalog.json is written, and SITE/catalog.sig: an ECDSA P-256
-   signature (SHA-256, DER) over catalog.json's exact bytes. The device holds
-   the public key; a catalog that does not verify is not read.
+   signature (SHA-256) over catalog.json's exact bytes, as the 64 raw bytes
+   r || s — the form PSA's psa_verify_message() takes on the device, which
+   holds the public key; a catalog that does not verify is not read.
 4. Screenshots are copied to SITE/apps/<id>/.
 
 GitHub Pages serves SITE.
@@ -55,6 +56,20 @@ def releases():
         if len(batch) < 100:
             return out
         page += 1
+
+
+def raw_signature(der):
+    """DER SEQUENCE { INTEGER r, INTEGER s } -> r || s, 32 bytes each."""
+    assert der[0] == 0x30
+    i = 2 if der[1] < 0x80 else 3
+    out = b""
+    for _ in range(2):
+        assert der[i] == 0x02
+        n = der[i + 1]
+        v = der[i + 2:i + 2 + n].lstrip(b"\x00")
+        out += v.rjust(32, b"\x00")
+        i += 2 + n
+    return out
 
 
 def sha256_of_url(url):
@@ -125,10 +140,12 @@ def main():
         with tempfile.NamedTemporaryFile("w", suffix=".pem", delete=False) as k:
             k.write(key)
         try:
-            subprocess.run(["openssl", "dgst", "-sha256", "-sign", k.name, "-out",
-                            os.path.join(SITE, "catalog.sig"), path], check=True)
+            der = subprocess.run(["openssl", "dgst", "-sha256", "-sign", k.name, path],
+                                 check=True, capture_output=True).stdout
         finally:
             os.unlink(k.name)
+        with open(os.path.join(SITE, "catalog.sig"), "wb") as f:
+            f.write(raw_signature(der))
     elif not DRY:
         sys.exit("SIGNING_KEY is not set: an unsigned catalog would be refused by every device")
 
