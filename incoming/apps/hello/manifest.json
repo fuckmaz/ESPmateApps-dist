@@ -14,11 +14,11 @@
   },
   "builds": [
     {
-      "sdk": 293,
+      "sdk": 296,
       "abi": 2,
       "idf": "6.0.3",
       "lvgl": "9.6.0",
-      "file": "hello-1.0-sdk293.app.elf",
+      "file": "hello-1.0-sdk296.app.elf",
       "size": 3412,
       "sha256": "75830fdcb19dce22be66f6712ad35b303f83e6ed11b43cb4e35d0ae0bdd19cb3",
       "needs": [

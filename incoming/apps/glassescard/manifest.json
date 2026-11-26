@@ -14,11 +14,11 @@
   },
   "builds": [
     {
-      "sdk": 293,
+      "sdk": 296,
       "abi": 2,
       "idf": "6.0.3",
       "lvgl": "9.6.0",
-      "file": "glassescard-1.0-sdk293.app.elf",
+      "file": "glassescard-1.0-sdk296.app.elf",
       "size": 16044,
       "sha256": "92aa8dad9895af8f1c088c9892bfc72bdb21f42b8f577ba0d953a8e6f9aa9727",
       "needs": [
