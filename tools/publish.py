@@ -118,9 +118,14 @@ def main():
         m["builds"] = builds
         m["downloads"] = sum(a["downloads"] for t, assets in have.items()
                              if t.startswith(m["id"] + "-") for a in assets.values())
+        glyph = os.path.join(src, "glyph.svg")
+        if os.path.isfile(glyph):
+            os.makedirs(os.path.join(SITE, "apps", m["id"]), exist_ok=True)
+            shutil.copy2(glyph, os.path.join(SITE, "apps", m["id"], "glyph.svg"))
+            m["icon"]["svg"] = "apps/%s/glyph.svg" % m["id"]
         shots = os.path.join(src, "screenshots")
         if os.path.isdir(shots):
-            shutil.copytree(shots, os.path.join(SITE, "apps", m["id"]))
+            shutil.copytree(shots, os.path.join(SITE, "apps", m["id"]), dirs_exist_ok=True)
             m["screenshots"] = ["apps/%s/%s" % (m["id"], s) for s in sorted(os.listdir(shots))]
         apps.append(m)
 
@@ -149,10 +154,8 @@ def main():
     elif not DRY:
         sys.exit("SIGNING_KEY is not set: an unsigned catalog would be refused by every device")
 
-    with open(os.path.join(SITE, "index.html"), "w") as f:
-        f.write("<!doctype html><meta charset=utf-8><title>ESPmate apps</title>"
-                "<p>The ESPmate AppStore catalog: <a href=catalog.json>catalog.json</a>, "
-                "signed in <a href=catalog.sig>catalog.sig</a>.</p>\n")
+    # The store's web page, beside the catalog it reads.
+    shutil.copy2(os.path.join(ROOT, "tools", "site", "index.html"), os.path.join(SITE, "index.html"))
     print("catalog: %d app(s), %d bytes" % (len(apps), os.path.getsize(path)))
 
 

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Apps for ESPmate</title>
+<meta name="description" content="Apps for ESPmate: open source, checked before they are listed, and signed.">
+<!--
+  The ESPmate AppStore on the web (the owner's mockup of 2026-11-26): every app
+  in catalog.json, served beside it. Getting one happens on the device — a
+  browser on this site cannot reach a device on someone's network — so "Get"
+  opens the ESPmate's own web interface at the app's page, by its name on the
+  local network, which this page remembers.
+-->
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f5f5f7; color: #1d1d1f; font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: #0066cc; text-decoration: none; } a:hover { text-decoration: underline; }
+button { font: inherit; cursor: pointer; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+header.top { background: #000; color: #fff; }
+header.top nav { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 20px 0; font-size: 15px; }
+header.top nav b { font-size: 17px; flex: 1; }
+header.top nav a { color: rgba(235,235,245,.75); }
+header.top nav a.on { color: #fff; font-weight: 600; }
+.intro { padding: 32px 0 56px; max-width: 640px; display: flex; flex-direction: column; gap: 16px; }
+.intro h1 { margin: 0; font-size: clamp(40px, 7vw, 56px); line-height: 1.05; font-weight: 800; letter-spacing: -1.5px; }
+.intro p { margin: 0; font-size: 19px; color: rgba(235,235,245,.75); }
+.search { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-radius: 12px; background: #1c1c1e; max-width: 440px; color: rgba(235,235,245,.6); }
+.search input { all: unset; flex: 1; font-size: 16px; color: #fff; }
+main { padding: 40px 0 64px; display: flex; flex-direction: column; gap: 40px; }
+h2 { margin: 0 0 16px; font-size: 28px; font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.chips button { border: 0; border-radius: 16px; padding: 6px 14px; font-weight: 600; font-size: 14px; background: #fff; color: #1d1d1f; }
+.chips button[aria-pressed="true"] { background: #0071e3; color: #fff; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.card { background: #fff; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.card .hd { display: flex; gap: 14px; align-items: center; }
+.icon { width: 64px; height: 64px; border-radius: 15px; flex: none; display: grid; place-items: center; }
+.icon img { width: 34px; height: 34px; }
+.card .nm { flex: 1; min-width: 0; }
+.card .nm b { display: block; font-size: 19px; }
+.card .nm span { font-size: 14px; color: #6e6e73; }
+.card p { margin: 0; font-size: 15px; color: #424245; flex: 1; }
+.card .ft { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #6e6e73; }
+.get { border: 0; border-radius: 999px; padding: 8px 20px; font-size: 15px; font-weight: 700; background: #0071e3; color: #fff; }
+.get:hover { background: #0077ed; }
+.feat { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); border-radius: 24px; overflow: hidden; color: #fff; min-height: 260px; }
+.feat .txt { padding: 28px; display: flex; flex-direction: column; gap: 8px; }
+.feat .lab { font-size: 13px; font-weight: 600; letter-spacing: .04em; opacity: .85; }
+.feat h3 { margin: 0; font-size: 36px; line-height: 1.1; }
+.feat p { margin: 0; font-size: 17px; opacity: .92; max-width: 440px; }
+.feat .get { background: rgba(255,255,255,.95); margin-top: auto; align-self: flex-start; }
+.feat .pic { display: grid; place-items: center; background: rgba(0,0,0,.18); }
+.feat .pic .icon { width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 12px 28px rgba(0,0,0,.25); }
+.feat .pic .icon img { width: 64px; height: 64px; }
+dialog { border: 0; border-radius: 20px; padding: 24px; max-width: 520px; width: calc(100% - 32px); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+dialog::backdrop { background: rgba(0,0,0,.4); }
+dialog h3 { margin: 0 0 6px; font-size: 21px; }
+dialog p { margin: 0 0 14px; color: #424245; font-size: 15px; }
+dialog label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #6e6e73; }
+dialog input { height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid #d2d2d7; font: inherit; color: #1d1d1f; }
+dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+dialog .plain { border: 0; background: none; color: #0066cc; font-weight: 600; padding: 8px 12px; }
+.hand { margin-top: 18px; padding: 14px; border-radius: 14px; background: #f5f5f7; font-size: 14px; color: #424245; }
+.hand code { font-family: ui-monospace, Menlo, monospace; }
+.band { background: #000; color: #fff; border-radius: 24px; padding: 32px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+.band div { flex: 1 1 420px; }
+.band h2 { margin: 0 0 8px; }
+.band p { margin: 0; color: rgba(235,235,245,.75); }
+.empty { color: #6e6e73; }
+footer { padding: 0 0 40px; font-size: 13px; color: #6e6e73; }
+@media (max-width: 700px) { .feat { grid-template-columns: 1fr; } .feat .pic { min-height: 160px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <nav aria-label="Site"><b>ESPmate</b><a class="on" href="./">Apps</a><a href="https://github.com/fuckmaz/ESPmateApps-dist">Catalog on GitHub</a></nav>
+    <div class="intro">
+      <h1>Apps for ESPmate</h1>
+      <p>Every app here is open source, checked before it is listed, and signed. Get it from the AppStore on your ESPmate, or from here.</p>
+      <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="q" type="search" placeholder="Search apps" aria-label="Search apps" autocomplete="off"></label>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="featured" aria-label="Pick of the week"></section>
+  <section aria-labelledby="all-h">
+    <h2 id="all-h">All apps</h2>
+    <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section class="band">
+    <div><h2>Write an app</h2><p>Copy the Hello app, build it with the ESPmate SDK, and it can be in the AppStore on every ESPmate.</p></div>
+  </section>
+</main>
+<footer class="wrap" id="foot"></footer>
+
+<dialog id="getbox" aria-labelledby="get-h">
+  <h3 id="get-h">Get it on your ESPmate</h3>
+  <p>Be on the same Wi-Fi as your ESPmate. This opens its own page, which downloads the app and checks it.</p>
+  <label>Your ESPmate's name on the network
+    <input id="devname" placeholder="espmate-5086" autocomplete="off" spellcheck="false"></label>
+  <div class="row"><button class="plain" type="button" id="cancel">Cancel</button><button class="get" type="button" id="open">Open My ESPmate</button></div>
+  <div class="hand" id="hand"></div>
+</dialog>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const CATS = ["Games", "Utilities", "Productivity", "Smart Home", "Developer"];
+let cat = "", apps = [], chosen = null;
+
+// The app's glyph: the device's own Lucide SVG, published beside the catalog.
+function icon(a) {
+  const d = el("div", { className: "icon" });
+  d.style.background = `linear-gradient(180deg, ${a.icon.top}, ${a.icon.bottom})`;
+  if (a.icon.svg) {
+    const img = el("img", { alt: "", src: a.icon.svg });
+    img.style.filter = "invert(1)";          // Lucide draws in currentColor, black in an <img>
+    d.append(img);
+  }
+  return d;
+}
+const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+const smallest = a => Math.min(...a.builds.map(b => b.size));
+
+function card(a) {
+  const get = el("button", { className: "get", type: "button", textContent: "Get" });
+  get.onclick = () => openGet(a);
+  return el("article", { className: "card" },
+    el("div", { className: "hd" }, icon(a), el("div", { className: "nm" }, el("b", { textContent: a.name }),
+      el("span", { textContent: `${a.category} · ${kb(smallest(a))}` })), get),
+    el("p", { textContent: a.summary }),
+    el("div", { className: "ft" }, el("span", { textContent: `by ${a.author}` }),
+      el("span", { textContent: `${a.downloads} download${a.downloads === 1 ? "" : "s"}` })));
+}
+
+function render() {
+  const q = $("#q").value.trim().toLowerCase();
+  const shown = apps.filter(a => (!cat || a.category === cat)
+    && (!q || [a.name, a.summary, a.category, a.author].some(s => s.toLowerCase().includes(q))));
+  $("#grid").replaceChildren(...(shown.length ? shown.map(card) : [el("p", { className: "empty", textContent: "No apps match that yet." })]));
+  $("#chips").replaceChildren(...["", ...CATS].map(c => {
+    const b = el("button", { type: "button", textContent: c || "All" });
+    b.setAttribute("aria-pressed", String(c === cat));
+    b.onclick = () => { cat = c; render(); };
+    return b;
+  }));
+}
+
+function openGet(a) {
+  chosen = a;
+  $("#get-h").textContent = `Get ${a.name} on your ESPmate`;
+  $("#devname").value = localStorage.getItem("espmate-name") || "";
+  const b = a.builds.reduce((x, y) => (y.sdk > x.sdk ? y : x));
+  $("#hand").replaceChildren("Or by hand: download ", el("a", { href: b.url, textContent: b.url.split("/").pop() }),
+    ` (for ESPmate build ${b.sdk} and later, with the same ESPmate software line), copy it to `,
+    el("code", { textContent: "apps/" }), " on the card, and restart.");
+  $("#getbox").showModal();
+}
+$("#cancel").onclick = () => $("#getbox").close();
+$("#open").onclick = () => {
+  let name = $("#devname").value.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  if (!name) return $("#devname").focus();
+  localStorage.setItem("espmate-name", name);
+  if (!/[.:]/.test(name)) name += ".local";
+  window.open(`http://${name}/#appstore-all&app=${encodeURIComponent(chosen.id)}`, "_blank", "noopener");
+  $("#getbox").close();
+};
+$("#q").addEventListener("input", render);
+
+fetch("catalog.json", { cache: "no-cache" }).then(r => r.json()).then(c => {
+  apps = c.apps;
+  const f = apps.find(a => a.id === (c.popular.featured || ""));
+  if (f) {
+    const get = el("button", { className: "get", type: "button", textContent: "Get" });
+    get.style.color = f.icon.bottom;
+    get.onclick = () => openGet(f);
+    const box = el("div", { className: "feat" },
+      el("div", { className: "txt" }, el("span", { className: "lab", textContent: "PICK OF THE WEEK" }),
+        el("h3", { textContent: f.name }), el("p", { textContent: f.description || f.summary }), get),
+      el("div", { className: "pic" }, icon(f)));
+    box.style.background = `linear-gradient(135deg, ${f.icon.top}, ${f.icon.bottom})`;
+    $("#featured").replaceChildren(box);
+  }
+  $("#foot").textContent = `${apps.length} app${apps.length === 1 ? "" : "s"} · catalog of ${new Date(c.generated).toLocaleDateString()} · signed`;
+  render();
+}).catch(() => { $("#grid").replaceChildren(el("p", { className: "empty", textContent: "The catalog could not be loaded." })); });
+</script>
+</body>
+</html>
