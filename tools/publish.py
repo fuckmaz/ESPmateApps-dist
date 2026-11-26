@@ -69,6 +69,8 @@ def main():
     have = {} if DRY else releases()
 
     apps = []
+    if not os.path.isdir(os.path.join(INCOMING, "apps")):
+        sys.exit("incoming/ is empty: nothing handed over from ESPmateApps yet")
     for app_id in sorted(os.listdir(os.path.join(INCOMING, "apps"))):
         src = os.path.join(INCOMING, "apps", app_id)
         m = json.load(open(os.path.join(src, "manifest.json")))
