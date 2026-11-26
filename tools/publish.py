@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""
+Publishes what ESPmateApps' CI hands over in incoming/:
+
+    tools/publish.py SITE        (in GitHub Actions: GH_TOKEN, SIGNING_KEY)
+
+1. Every build becomes an asset of a release named <id>-<version>. A build,
+   once published, is never replaced: the same version against the same SDK is
+   the same file for good, so a device that checked its SHA-256 yesterday checks
+   the same one today. A change ships as a new version.
+2. Download counts are read back from the releases — GitHub keeps them — and
+   summed per app across its versions. That is what orders the Apps list.
+3. SITE/catalog.json is written, and SITE/catalog.sig: an ECDSA P-256
+   signature (SHA-256, DER) over catalog.json's exact bytes. The device holds
+   the public key; a catalog that does not verify is not read.
+4. Screenshots are copied to SITE/apps/<id>/.
+
+GitHub Pages serves SITE.
+"""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+INCOMING = os.path.join(ROOT, "incoming")
+SITE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "site"))
+REPO = os.environ.get("GITHUB_REPOSITORY", "fuckmaz/ESPmateApps-dist")
+DRY = "--dry-run" in sys.argv
+
+
+def gh(*args, check=True):
+    r = subprocess.run(["gh", *args], capture_output=True, text=True)
+    if check and r.returncode != 0:
+        sys.exit("gh %s: %s" % (" ".join(args), r.stderr.strip()))
+    return r
+
+
+def releases():
+    """tag -> {asset name -> {"url", "downloads"}}"""
+    out = {}
+    page = 1
+    while True:
+        r = gh("api", "repos/%s/releases?per_page=100&page=%d" % (REPO, page))
+        batch = json.loads(r.stdout)
+        for rel in batch:
+            out[rel["tag_name"]] = {a["name"]: {"url": a["browser_download_url"],
+                                                "downloads": a["download_count"]}
+                                    for a in rel["assets"]}
+        if len(batch) < 100:
+            return out
+        page += 1
+
+
+def sha256_of_url(url):
+    with urllib.request.urlopen(url, timeout=60) as r:
+        return hashlib.sha256(r.read()).hexdigest()
+
+
+def main():
+    if os.path.isdir(SITE):
+        shutil.rmtree(SITE)
+    os.makedirs(SITE)
+    have = {} if DRY else releases()
+
+    apps = []
+    for app_id in sorted(os.listdir(os.path.join(INCOMING, "apps"))):
+        src = os.path.join(INCOMING, "apps", app_id)
+        m = json.load(open(os.path.join(src, "manifest.json")))
+        tag = "%s-%s" % (m["id"], m["version"])
+        if not DRY and tag not in have:
+            gh("release", "create", tag, "-R", REPO, "--title", "%s %s" % (m["name"], m["version"]),
+               "--notes", m["summary"])
+            have[tag] = {}
+        builds = []
+        for b in m.get("builds", []):
+            local = os.path.join(src, b["file"])
+            if DRY:
+                b["url"] = "file://" + local
+            elif b["file"] in have[tag]:
+                # Published before: that file stands, whatever was built today.
+                b["url"] = have[tag][b["file"]]["url"]
+                sha = sha256_of_url(b["url"])
+                if sha != b["sha256"]:
+                    print("%s: kept the published %s (today's build differs)" % (tag, b["file"]))
+                    b["sha256"] = sha
+            else:
+                gh("release", "upload", tag, local, "-R", REPO)
+                b["url"] = "https://github.com/%s/releases/download/%s/%s" % (REPO, tag, b["file"])
+                print("%s: published %s" % (tag, b["file"]))
+            del b["file"]
+            builds.append(b)
+        if not builds:
+            print("%s: no build to offer, left out" % m["id"])
+            continue
+        m["builds"] = builds
+        m["downloads"] = sum(a["downloads"] for t, assets in have.items()
+                             if t.startswith(m["id"] + "-") for a in assets.values())
+        shots = os.path.join(src, "screenshots")
+        if os.path.isdir(shots):
+            shutil.copytree(shots, os.path.join(SITE, "apps", m["id"]))
+            m["screenshots"] = ["apps/%s/%s" % (m["id"], s) for s in sorted(os.listdir(shots))]
+        apps.append(m)
+
+    apps.sort(key=lambda a: (-a["downloads"], a["name"].lower()))
+    catalog = {
+        "format": 1,
+        "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "popular": json.load(open(os.path.join(INCOMING, "popular.json"))),
+        "apps": apps,
+    }
+    path = os.path.join(SITE, "catalog.json")
+    with open(path, "w") as f:
+        json.dump(catalog, f, separators=(",", ":"), ensure_ascii=False)
+
+    key = os.environ.get("SIGNING_KEY")
+    if key:
+        with tempfile.NamedTemporaryFile("w", suffix=".pem", delete=False) as k:
+            k.write(key)
+        try:
+            subprocess.run(["openssl", "dgst", "-sha256", "-sign", k.name, "-out",
+                            os.path.join(SITE, "catalog.sig"), path], check=True)
+        finally:
+            os.unlink(k.name)
+    elif not DRY:
+        sys.exit("SIGNING_KEY is not set: an unsigned catalog would be refused by every device")
+
+    with open(os.path.join(SITE, "index.html"), "w") as f:
+        f.write("<!doctype html><meta charset=utf-8><title>ESPmate apps</title>"
+                "<p>The ESPmate AppStore catalog: <a href=catalog.json>catalog.json</a>, "
+                "signed in <a href=catalog.sig>catalog.sig</a>.</p>\n")
+    print("catalog: %d app(s), %d bytes" % (len(apps), os.path.getsize(path)))
+
+
+if __name__ == "__main__":
+    main()
