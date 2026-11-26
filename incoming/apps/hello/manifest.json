@@ -1,0 +1,51 @@
+{
+  "id": "hello",
+  "name": "Hello",
+  "version": "1.0",
+  "author": "ESPmate",
+  "category": "Developer",
+  "summary": "The smallest app there is. Start here to write your own.",
+  "description": "One file, one screen: it counts the seconds it has been open. Copy it from ESPmateApps to start an app of your own.",
+  "icon": {
+    "top": "#5E5CE6",
+    "bottom": "#3634A3",
+    "glyph": "lightbulb",
+    "glyph_color": "#FFFFFF"
+  },
+  "builds": [
+    {
+      "sdk": 293,
+      "abi": 2,
+      "idf": "6.0.3",
+      "lvgl": "9.6.0",
+      "file": "hello-1.0-sdk293.app.elf",
+      "size": 3412,
+      "sha256": "75830fdcb19dce22be66f6712ad35b303f83e6ed11b43cb4e35d0ae0bdd19cb3",
+      "needs": [
+        "inter_15_regular",
+        "inter_15_semibold",
+        "inter_17_regular",
+        "inter_17_semibold",
+        "inter_48_regular",
+        "lv_color_hex",
+        "lv_color_white",
+        "lv_free",
+        "lv_label_create",
+        "lv_label_set_text",
+        "lv_malloc_zeroed",
+        "lv_obj_set_flex_align",
+        "lv_obj_set_flex_flow",
+        "lv_obj_set_style_text_color",
+        "lv_obj_set_style_text_font",
+        "lv_timer_create",
+        "lv_timer_delete",
+        "lv_timer_get_user_data",
+        "mm_app_register",
+        "mm_navbar_create",
+        "mm_page_create",
+        "mm_type_bold",
+        "snprintf"
+      ]
+    }
+  ]
+}
