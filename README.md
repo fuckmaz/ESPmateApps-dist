@@ -8,7 +8,9 @@ lives here.
   P-256 signature over it; ESPmate devices refuse a catalog that does not verify.
 - Each app version is a release (`<id>-<version>`); its `.app.elf` files are
   the assets the devices download, and their download counts order the store.
-- `incoming/` is written by ESPmateApps' CI; `tools/publish.py` turns it into
-  the above (`.github/workflows/publish.yml`).
+- Everything is built and published from the owner's computer; there is no CI.
+  ESPmateApps' `tools/handover.sh` builds every app and writes `incoming/`, and
+  `tools/publish-local.sh` turns it into the above: releases, counts, the signed
+  catalog (checked before it goes out), and the site on the `gh-pages` branch.
 
 Published builds are never replaced: a change ships as a new version.
