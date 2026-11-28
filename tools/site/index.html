@@ -10,8 +10,8 @@
   The ESPmate AppStore on the web (the owner's mockup of 2026-11-26): every app
   in catalog.json, served beside it. Getting one happens on the device — a
   browser on this site cannot reach a device on someone's network — so "Get"
-  opens the ESPmate's own web interface at the app's page, by its name on the
-  local network, which this page remembers.
+  opens the ESPmate's own web interface at the app's page, by its address on
+  the local network (Settings › Web interface), which this page remembers.
 -->
 <style>
 * { box-sizing: border-box; }
@@ -64,6 +64,7 @@ dialog input { height: 42px; padding: 0 12px; border-radius: 10px; border: 1px s
 dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
 dialog .plain { border: 0; background: none; color: #0066cc; font-weight: 600; padding: 8px 12px; }
 .hand { margin-top: 18px; padding: 14px; border-radius: 14px; background: #f5f5f7; font-size: 14px; color: #424245; }
+.hint { margin: 6px 0 0; font-size: 13px; color: #6e6e73; }
 .hand code { font-family: ui-monospace, Menlo, monospace; }
 .band { background: #000; color: #fff; border-radius: 24px; padding: 32px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
 .band div { flex: 1 1 420px; }
@@ -103,8 +104,9 @@ footer { padding: 0 0 40px; font-size: 13px; color: #6e6e73; }
 <dialog id="getbox" aria-labelledby="get-h">
   <h3 id="get-h">Get it on your ESPmate</h3>
   <p>Be on the same Wi-Fi as your ESPmate. This opens its own page, which downloads the app and checks it.</p>
-  <label>Your ESPmate's name on the network
-    <input id="devname" placeholder="espmate-5086" autocomplete="off" spellcheck="false"></label>
+  <label>Your ESPmate's address
+    <input id="devname" placeholder="192.168.0.95" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
+  <p class="hint">On ESPmate: Settings › Web interface › Address.</p>
   <div class="row"><button class="plain" type="button" id="cancel">Cancel</button><button class="get" type="button" id="open">Open My ESPmate</button></div>
   <div class="hand" id="hand"></div>
 </dialog>
@@ -164,12 +166,19 @@ function openGet(a) {
     el("code", { textContent: "apps/" }), " on the card, and restart.");
   $("#getbox").showModal();
 }
+$("#devname").addEventListener("input", () => $("#devname").setCustomValidity(""));
 $("#cancel").onclick = () => $("#getbox").close();
 $("#open").onclick = () => {
   let name = $("#devname").value.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
   if (!name) return $("#devname").focus();
+  /* An address, not a name: ESPmate does not announce one on the network,
+   * so "espmate-5086.local" never resolved and this opened nothing. */
+  if (!/[.:]/.test(name)) {
+    $("#devname").setCustomValidity("Type the address from Settings › Web interface, like 192.168.0.95.");
+    $("#devname").reportValidity();
+    return;
+  }
   localStorage.setItem("espmate-name", name);
-  if (!/[.:]/.test(name)) name += ".local";
   window.open(`http://${name}/#appstore-all&app=${encodeURIComponent(chosen.id)}`, "_blank", "noopener");
   $("#getbox").close();
 };
