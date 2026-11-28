@@ -113,7 +113,7 @@ footer { padding: 0 0 40px; font-size: 13px; color: #6e6e73; }
 "use strict";
 const $ = s => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-const CATS = ["Games", "Utilities", "Productivity", "Smart Home", "Developer"];
+const CATS = ["Games", "Fun", "Utilities", "Productivity", "Smart Home", "Developer"];
 let cat = "", apps = [], chosen = null;
 
 // The app's glyph: the device's own Lucide SVG, published beside the catalog.
