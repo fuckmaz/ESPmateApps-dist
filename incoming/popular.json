@@ -1,5 +1,19 @@
 {
-  "featured": "glassescard",
-  "picks": ["glassescard"],
-  "basics": ["hello"]
+  "featured": "glasses",
+  "picks": [
+    "glasses",
+    "fluidbox",
+    "homeassist",
+    "claude"
+  ],
+  "basics": [
+    "clock",
+    "timer",
+    "photos",
+    "music",
+    "files",
+    "weather",
+    "level",
+    "hello"
+  ]
 }

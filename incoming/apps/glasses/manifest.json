@@ -1,26 +1,26 @@
 {
-  "id": "glassescard",
+  "id": "glasses",
   "name": "Glasses",
   "version": "1.0",
   "author": "ESPmate",
   "category": "Utilities",
-  "summary": "Spots camera glasses nearby by their Bluetooth.",
-  "description": "Listens for the Bluetooth that camera glasses send and shows each pair on a dial by distance, with a list underneath and a finder that leads you to one as you turn. The same app as the built-in Glasses, from the AppStore.",
+  "summary": "Notices smart glasses that might be recording.",
+  "description": "Watches for the Bluetooth signs of smart glasses nearby and tells you when some are close.",
   "icon": {
-    "top": "#5E5CE6",
-    "bottom": "#3634A3",
+    "top": "#FF6B6B",
+    "bottom": "#C2185B",
     "glyph": "glasses",
     "glyph_color": "#FFFFFF"
   },
   "builds": [
     {
-      "sdk": 296,
+      "sdk": 317,
       "abi": 2,
       "idf": "6.0.3",
       "lvgl": "9.6.0",
-      "file": "glassescard-1.0-sdk296.app.elf",
-      "size": 16044,
-      "sha256": "92aa8dad9895af8f1c088c9892bfc72bdb21f42b8f577ba0d953a8e6f9aa9727",
+      "file": "glasses-1.0-sdk317.app.elf",
+      "size": 16088,
+      "sha256": "3419a68c1c157585c8178bcd058f0c9c1917323ec831ad89fe7c98f433324ab6",
       "needs": [
         "__divsf3",
         "__extendsfdf2",
@@ -111,6 +111,7 @@
         "mm_screen_w_",
         "mm_settings_get_bool",
         "mm_settings_set_bool",
+        "mm_sheet_header_create",
         "mm_type_bold",
         "sinf",
         "snprintf",
