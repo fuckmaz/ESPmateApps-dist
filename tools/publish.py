@@ -123,6 +123,12 @@ def main():
             os.makedirs(os.path.join(SITE, "apps", m["id"]), exist_ok=True)
             shutil.copy2(glyph, os.path.join(SITE, "apps", m["id"], "glyph.svg"))
             m["icon"]["svg"] = "apps/%s/glyph.svg" % m["id"]
+        png = os.path.join(src, "icon.png")
+        if os.path.isfile(png):
+            # The icon as the device draws it, a brand's own mark included.
+            os.makedirs(os.path.join(SITE, "apps", m["id"]), exist_ok=True)
+            shutil.copy2(png, os.path.join(SITE, "apps", m["id"], "icon.png"))
+            m["icon"]["png"] = "apps/%s/icon.png" % m["id"]
         shots = os.path.join(src, "screenshots")
         if os.path.isdir(shots):
             shutil.copytree(shots, os.path.join(SITE, "apps", m["id"]), dirs_exist_ok=True)
