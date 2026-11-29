@@ -165,6 +165,11 @@ def main():
 
     # The store's web page, beside the catalog it reads.
     shutil.copy2(os.path.join(ROOT, "tools", "site", "index.html"), os.path.join(SITE, "index.html"))
+    # Built-in wallpapers too big for the firmware: each device fetches them
+    # onto its card once and checks the SHA-256 its firmware carries.
+    walls = os.path.join(ROOT, "tools", "site", "wallpapers")
+    if os.path.isdir(walls):
+        shutil.copytree(walls, os.path.join(SITE, "wallpapers"), dirs_exist_ok=True)
     print("catalog: %d app(s), %d bytes" % (len(apps), os.path.getsize(path)))
 
 
