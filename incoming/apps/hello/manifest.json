@@ -2,7 +2,7 @@
   "id": "hello",
   "name": "Hello",
   "version": "1.0",
-  "author": "ESPmate",
+  "author": "Maz",
   "category": "Developer",
   "summary": "The smallest app there is. Start here to write your own.",
   "description": "One file, one screen: it counts the seconds it has been open. Copy it from ESPmateApps to start an app of your own.",
@@ -47,5 +47,8 @@
         "snprintf"
       ]
     }
+  ],
+  "screenshots": [
+    "1.png"
   ]
 }

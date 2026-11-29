@@ -2,7 +2,7 @@
   "id": "fluidbox",
   "name": "FluidBox",
   "version": "1.0",
-  "author": "V4C38, ported by ESPmate",
+  "author": "Maz",
   "category": "Fun",
   "summary": "A glowing liquid inside ESPmate. Tilt it and it pours, shake it and it sprays.",
   "description": "Hundreds of particles of liquid live behind the glass, in a box the shape of ESPmate itself, as deep as the case. Tilt ESPmate and they pour into the low corner, turn it and they swirl, shake it and they splash and flash white. Double-tap to pour it back into a calm pool. FluidBox by V4C38 (github.com/V4C38/esp32-fluidbox, MIT), made for this very board, as an app.",
@@ -90,5 +90,8 @@
         "vTaskDelay"
       ]
     }
+  ],
+  "screenshots": [
+    "1.png"
   ]
 }

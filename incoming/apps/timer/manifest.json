@@ -2,7 +2,7 @@
   "id": "timer",
   "name": "Timer",
   "version": "1.0",
-  "author": "ESPmate",
+  "author": "Maz",
   "category": "Utilities",
   "summary": "Timers, several at once.",
   "description": "Countdown timers that keep going when you leave the app, with a home-screen widget.",
@@ -134,5 +134,8 @@
         "strtok_r"
       ]
     }
+  ],
+  "screenshots": [
+    "1.png"
   ]
 }

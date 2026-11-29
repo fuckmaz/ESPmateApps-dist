@@ -2,7 +2,7 @@
   "id": "glasses",
   "name": "Glasses",
   "version": "1.0",
-  "author": "ESPmate",
+  "author": "Maz",
   "category": "Utilities",
   "summary": "Notices smart glasses that might be recording.",
   "description": "Watches for the Bluetooth signs of smart glasses nearby and tells you when some are close.",
@@ -119,5 +119,8 @@
         "strlcpy"
       ]
     }
+  ],
+  "screenshots": [
+    "1.png"
   ]
 }

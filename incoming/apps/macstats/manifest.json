@@ -2,7 +2,7 @@
   "id": "macstats",
   "name": "Mac",
   "version": "1.0",
-  "author": "ESPmate",
+  "author": "Maz",
   "category": "Utilities",
   "summary": "Your Mac's load, memory, disks and controls.",
   "description": "How hard your Mac is working, its memory, disks, network and busiest apps, and buttons for its volume, brightness and media. Needs the ESPmate app on the Mac.",
@@ -170,5 +170,8 @@
         "time"
       ]
     }
+  ],
+  "screenshots": [
+    "1.png"
   ]
 }

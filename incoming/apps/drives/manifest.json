@@ -2,7 +2,7 @@
   "id": "drives",
   "name": "Drives",
   "version": "1.0",
-  "author": "ESPmate",
+  "author": "Maz",
   "category": "Utilities",
   "summary": "ESPmate's card as a USB drive.",
   "description": "Lends ESPmate's memory card to the computer it is plugged into as an ordinary USB drive, and takes it back safely.",
@@ -95,5 +95,8 @@
         "strrchr"
       ]
     }
+  ],
+  "screenshots": [
+    "1.png"
   ]
 }

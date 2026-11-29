@@ -2,7 +2,7 @@
   "id": "blectl",
   "name": "Controls",
   "version": "1.0",
-  "author": "ESPmate",
+  "author": "Maz",
   "category": "Utilities",
   "summary": "Keyboard, trackpad and game pad for your Mac over Bluetooth.",
   "description": "Turns ESPmate into a Bluetooth keyboard, trackpad, media remote, number pad and game pad for a Mac or iPhone, with a row of shortcuts.",
@@ -93,5 +93,8 @@
         "strlen"
       ]
     }
+  ],
+  "screenshots": [
+    "1.png"
   ]
 }

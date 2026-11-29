@@ -2,7 +2,7 @@
   "id": "iphone",
   "name": "iPhone",
   "version": "1.0",
-  "author": "ESPmate",
+  "author": "Maz",
   "category": "Utilities",
   "summary": "Your iPhone's battery, notifications and music.",
   "description": "What your paired iPhone is up to: its battery, its notifications and what it is playing.",
@@ -90,5 +90,8 @@
         "snprintf"
       ]
     }
+  ],
+  "screenshots": [
+    "1.png"
   ]
 }

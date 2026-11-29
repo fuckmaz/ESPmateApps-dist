@@ -2,7 +2,7 @@
   "id": "blescan",
   "name": "BLE Scan",
   "version": "1.0",
-  "author": "ESPmate",
+  "author": "Maz",
   "category": "Utilities",
   "summary": "Every Bluetooth device around you, named and decoded.",
   "description": "A live list of the Bluetooth devices nearby, with what each one is, how close it is, and what it is saying, plus a finder that leads you to one.",

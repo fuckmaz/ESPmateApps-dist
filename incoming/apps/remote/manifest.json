@@ -2,7 +2,7 @@
   "id": "remote",
   "name": "Remote",
   "version": "1.0",
-  "author": "ESPmate",
+  "author": "Maz",
   "category": "Smart Home",
   "summary": "Six buttons for whatever you like.",
   "description": "Six buttons that ESPmate sends to your Mac or iPhone shortcuts: lights, the TV, anything a shortcut can do.",
@@ -79,5 +79,8 @@
         "mm_type_bold"
       ]
     }
+  ],
+  "screenshots": [
+    "1.png"
   ]
 }

@@ -2,7 +2,7 @@
   "id": "mesh",
   "name": "Meshtastic",
   "version": "1.0",
-  "author": "ESPmate",
+  "author": "Maz",
   "category": "Utilities",
   "summary": "A Meshtastic node, on ESPmate.",
   "description": "Messages, nodes and the map of a Meshtastic node on your network.",

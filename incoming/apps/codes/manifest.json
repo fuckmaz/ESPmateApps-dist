@@ -2,7 +2,7 @@
   "id": "codes",
   "name": "Codes",
   "version": "1.0",
-  "author": "ESPmate",
+  "author": "Maz",
   "category": "Utilities",
   "summary": "Two-factor codes, always at hand.",
   "description": "Your one-time sign-in codes (TOTP), counting down on ESPmate. Add them from the Mac or iPhone app.",
@@ -122,5 +122,8 @@
         "time"
       ]
     }
+  ],
+  "screenshots": [
+    "1.png"
   ]
 }

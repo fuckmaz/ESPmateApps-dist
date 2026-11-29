@@ -2,7 +2,7 @@
   "id": "network",
   "name": "Network",
   "version": "1.0",
-  "author": "ESPmate",
+  "author": "Maz",
   "category": "Utilities",
   "summary": "Who is on your Wi-Fi, and how good it is.",
   "description": "The devices on your network, with new ones flagged and Wake-on-LAN, the Wi-Fi networks nearby, and how busy the air is.",

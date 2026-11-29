@@ -2,7 +2,7 @@
   "id": "level",
   "name": "Level",
   "version": "1.0",
-  "author": "ESPmate",
+  "author": "Maz",
   "category": "Utilities",
   "summary": "A spirit level and plumb line.",
   "description": "A bubble level lying flat and a plumb line standing up, with a zero you can set for your desk.",
@@ -71,5 +71,8 @@
         "sqrtf"
       ]
     }
+  ],
+  "screenshots": [
+    "1.png"
   ]
 }

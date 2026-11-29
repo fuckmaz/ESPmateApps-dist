@@ -2,7 +2,7 @@
   "id": "clock",
   "name": "Clock",
   "version": "1.0",
-  "author": "ESPmate",
+  "author": "Maz",
   "category": "Utilities",
   "summary": "The time, world clocks, alarms and a stopwatch.",
   "description": "An analog or digital clock, the time in other cities, alarms that ring on ESPmate, and a stopwatch with laps.",
@@ -167,5 +167,8 @@
         "time"
       ]
     }
+  ],
+  "screenshots": [
+    "1.png"
   ]
 }

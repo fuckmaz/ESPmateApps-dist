@@ -2,7 +2,7 @@
   "id": "homeassist",
   "name": "Home",
   "version": "1.0",
-  "author": "ESPmate",
+  "author": "Maz",
   "category": "Smart Home",
   "summary": "Home Assistant tiles on ESPmate.",
   "description": "Your Home Assistant lights, switches, climate and sensors as tiles: tap to switch, hold for more.",
