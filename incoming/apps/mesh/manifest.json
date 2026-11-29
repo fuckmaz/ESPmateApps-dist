@@ -3,7 +3,7 @@
   "name": "Meshtastic",
   "version": "1.0",
   "author": "Maz",
-  "category": "Utilities",
+  "category": "Social Networking",
   "summary": "A Meshtastic node, on ESPmate.",
   "description": "Messages, nodes and the map of a Meshtastic node on your network.",
   "icon": {

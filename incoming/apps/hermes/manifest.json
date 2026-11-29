@@ -3,7 +3,7 @@
   "name": "Hermes",
   "version": "1.0",
   "author": "Maz",
-  "category": "Developer",
+  "category": "Developer Tools",
   "summary": "Your Hermes Agent gateway, sessions and approvals.",
   "description": "The Hermes Agent gateway on your Mac at a glance: its connections, its sessions with their chats, scheduled jobs, the log, and approvals answered with a tap. Needs the ESPmate app on the Mac.",
   "icon": {

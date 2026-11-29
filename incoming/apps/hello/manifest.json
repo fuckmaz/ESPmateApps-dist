@@ -3,7 +3,7 @@
   "name": "Hello",
   "version": "1.0",
   "author": "Maz",
-  "category": "Developer",
+  "category": "Developer Tools",
   "summary": "The smallest app there is. Start here to write your own.",
   "description": "One file, one screen: it counts the seconds it has been open. Copy it from ESPmateApps to start an app of your own.",
   "icon": {

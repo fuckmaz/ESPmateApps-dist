@@ -3,7 +3,7 @@
   "name": "Music",
   "version": "1.0",
   "author": "Maz",
-  "category": "Fun",
+  "category": "Music",
   "summary": "The music on your card.",
   "description": "Plays the music on ESPmate's card by album, artist or playlist, and keeps playing in the background.",
   "icon": {

@@ -3,7 +3,7 @@
   "name": "Claude",
   "version": "1.0",
   "author": "Maz",
-  "category": "Developer",
+  "category": "Developer Tools",
   "summary": "Your Claude Code sessions, and their questions, on ESPmate.",
   "description": "See what each Claude Code session on your Mac is doing, answer its permission questions with a tap, and reply to it from ESPmate. Needs the ESPmate app on the Mac.",
   "icon": {

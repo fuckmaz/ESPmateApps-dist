@@ -3,7 +3,7 @@
   "name": "Weather",
   "version": "1.0",
   "author": "Maz",
-  "category": "Utilities",
+  "category": "Weather",
   "summary": "The forecast where you are.",
   "description": "Now and the week ahead for your location, with a home-screen widget.",
   "icon": {
