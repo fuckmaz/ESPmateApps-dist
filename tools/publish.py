@@ -129,6 +129,9 @@ def main():
             os.makedirs(os.path.join(SITE, "apps", m["id"]), exist_ok=True)
             shutil.copy2(png, os.path.join(SITE, "apps", m["id"], "icon.png"))
             m["icon"]["png"] = "apps/%s/icon.png" % m["id"]
+            # The device fetches it and checks it against the signed catalog.
+            with open(png, "rb") as f:
+                m["icon"]["png_sha256"] = hashlib.sha256(f.read()).hexdigest()
         shots = os.path.join(src, "screenshots")
         if os.path.isdir(shots):
             shutil.copytree(shots, os.path.join(SITE, "apps", m["id"]), dirs_exist_ok=True)
