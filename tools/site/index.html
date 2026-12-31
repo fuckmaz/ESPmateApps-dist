@@ -34,7 +34,7 @@ h2 { margin: 0 0 16px; font-size: 28px; font-weight: 700; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .chips button { border: 0; border-radius: 16px; padding: 6px 14px; font-weight: 600; font-size: 14px; background: #fff; color: #1d1d1f; }
 .chips button[aria-pressed="true"] { background: #0071e3; color: #fff; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 20px; }
 .card { background: #fff; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
 .card .hd { display: flex; gap: 14px; align-items: center; }
 .icon { width: 64px; height: 64px; border-radius: 15px; flex: none; display: grid; place-items: center; }
@@ -87,6 +87,7 @@ dialog code { font: 13px/1.4 ui-monospace, Menlo, monospace; overflow-wrap: anyw
 .band h2 { margin: 0 0 8px; }
 .band p { margin: 0; color: rgba(235,235,245,.75); }
 .empty { color: #6e6e73; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 footer { padding: 0 0 40px; font-size: 13px; color: #6e6e73; }
 @media (max-width: 700px) { .feat { grid-template-columns: 1fr; } .feat .pic { min-height: 160px; } }
 </style>
@@ -109,6 +110,7 @@ footer { padding: 0 0 40px; font-size: 13px; color: #6e6e73; }
   <section aria-labelledby="all-h">
     <h2 id="all-h">All apps</h2>
     <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+    <div class="sr" id="count" role="status"></div>
     <div class="grid" id="grid"></div>
   </section>
   <section class="band">
@@ -172,30 +174,50 @@ function files(a) {
   return [...by.values()].sort((x, y) => y.from - x.from);
 }
 
-function card(a) {
+function getButton(a) {
   const get = el("button", { className: "get", type: "button", textContent: "Get" });
+  get.setAttribute("aria-label", `Get ${a.name}`);
   get.onclick = () => openGet(a);
+  return get;
+}
+
+function card(a) {
   return el("article", { className: "card" },
     el("div", { className: "hd" }, icon(a), el("div", { className: "nm" }, el("b", { textContent: a.name }),
-      el("span", { textContent: `${a.category} · ${kb(smallest(a))}` })), get),
+      el("span", { textContent: `${a.category} · ${kb(smallest(a))}` })), getButton(a)),
     el("p", { textContent: a.summary }),
     el("div", { className: "ft" }, el("span", { textContent: `by ${a.author}` }),
       el("span", { textContent: `${a.downloads} download${a.downloads === 1 ? "" : "s"}` })));
 }
 
-function render() {
+// The category buttons are made once and stay, so the one just pressed keeps
+// the keyboard focus while the apps below it change.
+function chips() {
   const used = CATS.filter(c => apps.some(a => a.category === c));
-  if (cat && !used.includes(cat)) cat = "";
+  $("#chips").replaceChildren(...["", ...used].map(c => {
+    const b = el("button", { type: "button", textContent: c || "All" });
+    b.setAttribute("aria-pressed", String(c === cat));
+    b.onclick = () => {
+      cat = c;
+      for (const o of $("#chips").children) o.setAttribute("aria-pressed", String(o === b));
+      filter();
+    };
+    return b;
+  }));
+}
+
+function render() {
   const q = $("#q").value.trim().toLowerCase();
   const shown = apps.filter(a => (!cat || a.category === cat)
     && (!q || [a.name, a.summary, a.category, a.author].some(s => s.toLowerCase().includes(q))));
   $("#grid").replaceChildren(...(shown.length ? shown.map(card) : [el("p", { className: "empty", textContent: "No apps match that yet." })]));
-  $("#chips").replaceChildren(...["", ...used].map(c => {
-    const b = el("button", { type: "button", textContent: c || "All" });
-    b.setAttribute("aria-pressed", String(c === cat));
-    b.onclick = () => { cat = c; render(); };
-    return b;
-  }));
+  return shown.length;
+}
+
+// Filtering also says how many apps are left, for a screen reader.
+function filter() {
+  const n = render();
+  $("#count").textContent = n ? `${n} app${n === 1 ? "" : "s"}` : "No apps match that yet.";
 }
 
 function openGet(a) {
@@ -238,15 +260,14 @@ $("#open").onclick = () => {
   window.open(`http://${name}/#appstore-all&app=${encodeURIComponent(chosen.id)}`, "_blank", "noopener");
   $("#getbox").close();
 };
-$("#q").addEventListener("input", render);
+$("#q").addEventListener("input", filter);
 
 fetch("catalog.json", { cache: "no-cache" }).then(r => r.json()).then(c => {
   apps = c.apps;
   const f = apps.find(a => a.id === (c.popular.featured || ""));
   if (f) {
-    const get = el("button", { className: "get", type: "button", textContent: "Get" });
+    const get = getButton(f);
     get.style.color = f.icon.bottom;
-    get.onclick = () => openGet(f);
     const box = el("div", { className: "feat" },
       el("div", { className: "txt" }, el("span", { className: "lab", textContent: "PICK OF THE WEEK" }),
         el("h3", { textContent: f.name }), el("p", { textContent: f.description || f.summary }), get),
@@ -255,6 +276,7 @@ fetch("catalog.json", { cache: "no-cache" }).then(r => r.json()).then(c => {
     $("#featured").replaceChildren(box);
   }
   $("#foot").textContent = `${apps.length} app${apps.length === 1 ? "" : "s"} · catalog of ${new Date(c.generated).toLocaleDateString()} · signed`;
+  chips();
   render();
 }).catch(() => { $("#grid").replaceChildren(el("p", { className: "empty", textContent: "The catalog could not be loaded." })); });
 </script>
