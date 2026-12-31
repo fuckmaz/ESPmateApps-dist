@@ -64,9 +64,24 @@ dialog label { display: flex; flex-direction: column; gap: 6px; font-size: 13px;
 dialog input { height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid #d2d2d7; font: inherit; color: #1d1d1f; }
 dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
 dialog .plain { border: 0; background: none; color: #0066cc; font-weight: 600; padding: 8px 12px; }
-.hand { margin-top: 18px; padding: 14px; border-radius: 14px; background: #f5f5f7; font-size: 14px; color: #424245; }
-.hint { margin: 6px 0 0; font-size: 13px; color: #6e6e73; }
-.hand code { font-family: ui-monospace, Menlo, monospace; }
+dialog .hint { margin: 6px 0 0; font-size: 13px; color: #6e6e73; }
+.need, .file { background: #f5f5f7; border-radius: 14px; padding: 12px 14px; }
+.need { margin: 14px 0 16px; }
+.need b, .file b { display: block; color: #1d1d1f; }
+.need span, .file small { display: block; margin-top: 3px; font-size: 14px; color: #57575c; }
+.file { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15px; }
+.file + .file { margin-top: 8px; }
+.file div { min-width: 0; }
+.file a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #e3e3e8; color: #0055aa; font-weight: 700; }
+dialog h4 { margin: 20px 0 10px; font-size: 14px; }
+dialog details { margin-top: 8px; font-size: 14px; color: #424245; }
+dialog summary { display: flex; align-items: center; gap: 8px; min-height: 44px; color: #0066cc; font-weight: 600; cursor: pointer; }
+dialog summary::-webkit-details-marker { display: none; }
+dialog summary::before { content: ""; width: 7px; height: 7px; border: solid; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+dialog details[open] > summary::before { transform: rotate(45deg); }
+dialog details ol { margin: 0 0 12px; padding-left: 20px; }
+dialog details p { margin: 0 0 12px; font-size: 14px; }
+dialog code { font: 13px/1.4 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
 .band { background: #000; color: #fff; border-radius: 24px; padding: 32px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
 .band div { flex: 1 1 420px; }
 .band h2 { margin: 0 0 8px; }
@@ -104,12 +119,13 @@ footer { padding: 0 0 40px; font-size: 13px; color: #6e6e73; }
 
 <dialog id="getbox" aria-labelledby="get-h">
   <h3 id="get-h">Get it on your ESPmate</h3>
+  <div class="need"><b id="need"></b><span>Your build is the number in brackets in Settings › General › About, like 1.2 beta (382). Older? Update with the Mac or iPhone app first.</span></div>
   <p>Be on the same Wi-Fi as your ESPmate. This opens its own page, which downloads the app and checks it.</p>
   <label>Your ESPmate's address
     <input id="devname" placeholder="192.168.0.95" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
   <p class="hint">On ESPmate: Settings › Web interface › Address.</p>
   <div class="row"><button class="plain" type="button" id="cancel">Cancel</button><button class="get" type="button" id="open">Open My ESPmate</button></div>
-  <div class="hand" id="hand"></div>
+  <div id="hand"></div>
 </dialog>
 
 <script>
@@ -143,6 +159,19 @@ function icon(a) {
 const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
 const smallest = a => Math.min(...a.builds.map(b => b.size));
 
+// The different files an app has, newest first, each with the lowest ESPmate
+// build it needs. The catalog can list one file under several SDKs. This page
+// can't see the ESPmate's build, so it says what is needed and never that a
+// file fits: ESPmate checks an app itself when it loads.
+function files(a) {
+  const by = new Map();
+  for (const b of a.builds) {
+    const from = Math.max(b.sdk, a.min_firmware_build || 0), had = by.get(b.sha256);
+    if (!had || from < had.from) by.set(b.sha256, { from, size: b.size, sha256: b.sha256, url: b.url });
+  }
+  return [...by.values()].sort((x, y) => y.from - x.from);
+}
+
 function card(a) {
   const get = el("button", { className: "get", type: "button", textContent: "Get" });
   get.onclick = () => openGet(a);
@@ -173,10 +202,24 @@ function openGet(a) {
   chosen = a;
   $("#get-h").textContent = `Get ${a.name} on your ESPmate`;
   $("#devname").value = localStorage.getItem("espmate-name") || "";
-  const b = a.builds.reduce((x, y) => (y.sdk > x.sdk ? y : x));
-  $("#hand").replaceChildren("Or by hand: download ", el("a", { href: b.url, textContent: b.url.split("/").pop() }),
-    ` (for ESPmate build ${b.sdk} and later, with the same ESPmate software line), copy it to `,
-    el("code", { textContent: "apps/" }), " on the card, and restart.");
+  const list = files(a), oldest = list[list.length - 1].from;
+  $("#need").textContent = `Needs ESPmate build ${oldest} or later`;
+  const row = (f, i) => {
+    const get = el("a", { href: f.url, textContent: "Download" });
+    get.setAttribute("aria-label", `Download ${a.name} for build ${f.from} or later`);
+    return el("div", { className: "file" }, el("div", {}, el("b", { textContent: list.length === 1 ? `${a.name} file`
+      : i < list.length - 1 ? `For build ${f.from} or later` : `For older builds, ${f.from} or later` }),
+      el("small", { textContent: kb(f.size) })), get);
+  };
+  $("#hand").replaceChildren(el("h4", { textContent: "Or download the file" }), ...list.map(row),
+    el("details", {}, el("summary", { textContent: "Help with the file" }),
+      el("ol", {}, el("li", { textContent: "Put ESPmate's memory card in a computer. You may need a card reader." }),
+        el("li", {}, "Copy the file to the ", el("code", { textContent: "apps" }), " folder on the card."),
+        el("li", { textContent: "Put the card back and restart ESPmate." })),
+      el("p", { textContent: "If the app does not appear, open Settings › General › Apps on the card. It says why. "
+        + `Most often ESPmate needs an update${list.length > 1 ? ", or the other file" : ""}.` }),
+      ...list.map(f => el("p", {}, `Checksum${list.length > 1 ? ` for build ${f.from}` : ""} (SHA-256)`, el("br"),
+        el("code", { textContent: f.sha256 })))));
   $("#getbox").showModal();
 }
 $("#devname").addEventListener("input", () => $("#devname").setCustomValidity(""));
